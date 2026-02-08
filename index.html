@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BMI Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }        .main-container {
+            display: flex;
+            gap: 30px;
+            max-width: 1200px;
+            width: 100%;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+            flex: 1;
+            min-width: 350px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 0.95em;
+        }        input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: textfield;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.1);
+        }        /* Remove spinner arrows on mobile */
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            appearance: none;
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .unit {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+            font-size: 0.9em;
+            pointer-events: none;
+        }        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+            min-height: 44px; /* Minimum touch target size */
+            touch-action: manipulation; /* Prevent zoom on double-tap */
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            display: none;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result.show {
+            display: block;
+        }        .bmi-value {
+            font-size: 3em;
+            font-weight: 700;
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .category {
+            text-align: center;
+            font-size: 1.3em;
+            color: #555;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .health-tip {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            display: none;
+            animation: shake 0.5s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .error.show {
+            display: block;
+        }        .api-status {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: #888;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .status-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #ccc;
+            transition: all 0.3s ease;
+        }
+
+        .status-indicator.online {
+            background: #4caf50;
+            box-shadow: 0 0 8px rgba(76, 175, 80, 0.4);
+        }
+
+        .status-indicator.offline {
+            background: #f44336;
+            box-shadow: 0 0 8px rgba(244, 67, 54, 0.4);
+        }
+
+        .status-indicator.loading {
+            background: #ff9800;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }/* Tablet and small desktop responsiveness */
+        @media (max-width: 1024px) {
+            .main-container {
+                gap: 20px;
+                max-width: 900px;
+            }
+            
+            .container, .height-converter {
+                max-width: 450px;
+            }
+        }
+
+        /* Mobile landscape and tablet portrait */
+        @media (max-width: 900px) {
+            .main-container {
+                flex-direction: column;
+                align-items: center;
+                gap: 30px;
+                padding: 20px;
+            }
+            
+            .container, .height-converter {
+                min-width: 300px;
+                max-width: 500px;
+                width: 100%;
+            }
+        }
+
+        /* Mobile portrait */
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .main-container {
+                gap: 20px;
+                padding: 0;
+            }
+            
+            .container, .height-converter {
+                padding: 25px 20px;
+                min-width: unset;
+                margin: 0;
+            }
+
+            h1 {
+                font-size: 1.8em;
+                margin-bottom: 8px;
+            }
+
+            .subtitle {
+                font-size: 1em;
+                margin-bottom: 25px;
+            }
+
+            .bmi-value, .converted-value {
+                font-size: 2.2em;
+            }
+
+            .form-group {
+                margin-bottom: 20px;
+            }
+
+            .height-inputs {
+                gap: 10px;
+            }
+
+            input {
+                padding: 10px 14px;
+                font-size: 14px;
+            }
+
+            button {
+                padding: 12px;
+                font-size: 1em;
+            }
+
+            .result, .conversion-result {
+                padding: 20px;
+                margin-top: 25px;
+            }
+
+            .health-tip {
+                padding: 15px;
+                font-size: 0.9em;
+                line-height: 1.5;
+            }
+
+            .api-url-input {
+                padding: 15px;
+                margin-bottom: 15px;
+            }
+
+            .category, .conversion-label {
+                font-size: 1.1em;
+            }
+        }
+
+        /* Very small screens */
+        @media (max-width: 360px) {
+            .container, .height-converter {
+                padding: 20px 15px;
+            }
+
+            h1 {
+                font-size: 1.6em;
+            }
+
+            .bmi-value, .converted-value {
+                font-size: 2em;
+            }
+
+            .height-inputs {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .height-inputs .form-group {
+                margin-bottom: 0;
+            }
+
+            input {
+                padding: 8px 12px;
+                font-size: 14px;
+            }
+
+            button {
+                padding: 10px;
+                font-size: 0.95em;
+            }
+        }        .height-converter {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 500px;
+            width: 100%;
+            backdrop-filter: blur(10px);
+            flex: 1;
+            min-width: 350px;
+        }
+
+        .height-inputs {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .height-inputs .form-group {
+            flex: 1;
+            margin-bottom: 0;
+        }
+
+        .conversion-result {
+            margin-top: 30px;
+            padding: 25px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            display: none;
+            animation: slideIn 0.5s ease;
+            text-align: center;
+        }
+
+        .conversion-result.show {
+            display: block;
+        }
+
+        .converted-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background-clip: text;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        .conversion-label {
+            font-size: 1.2em;
+            color: #555;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- BMI Calculator Card -->        <div class="container">
+            <h1>BMI Calculator</h1>
+            <p class="subtitle">Calculate your Body Mass Index</p>
+
+            <form id="bmiForm">
+                <div class="form-group">
+                    <label for="weight">Weight</label>
+                    <div class="input-group">
+                        <input type="number" id="weight" name="weight" step="0.1" required placeholder="Enter your weight">
+                        <span class="unit">kg</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="height">Height</label>
+                    <div class="input-group">
+                        <input type="number" id="height" name="height" step="0.1" required placeholder="Enter your height">
+                        <span class="unit">cm</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="age">Age</label>
+                    <div class="input-group">
+                        <input type="number" id="age" name="age" required placeholder="Enter your age">
+                        <span class="unit">years</span>
+                    </div>
+                </div>
+
+                <button type="submit">Calculate BMI</button>
+            </form>
+
+            <div id="result" class="result">
+                <div class="bmi-value" id="bmiValue"></div>
+                <div class="category" id="category"></div>
+                <div class="health-tip" id="healthTip"></div>
+            </div>            <div id="error" class="error"></div>
+
+            <div class="api-status" id="apiStatus">
+                <span class="status-indicator"></span>
+                <span class="status-text">Connecting to server...</span>
+            </div>
+        </div>
+
+        <!-- Height Converter Card -->
+        <div class="height-converter">
+            <h1>Height Converter</h1>
+            <p class="subtitle">Convert feet & inches to centimeters</p>
+
+            <form id="heightForm">
+                <div class="height-inputs">
+                    <div class="form-group">
+                        <label for="feet">Feet</label>
+                        <div class="input-group">
+                            <input type="number" id="feet" name="feet" min="0" max="10" step="1" placeholder="Enter feet">
+                            <span class="unit">ft</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="inches">Inches</label>
+                        <div class="input-group">
+                            <input type="number" id="inches" name="inches" min="0" max="11" step="0.1" placeholder="Enter inches">
+                            <span class="unit">in</span>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit">Convert Height</button>
+            </form>
+
+            <div id="heightResult" class="conversion-result">
+                <div class="converted-value" id="convertedHeight"></div>
+                <div class="conversion-label">centimeters</div>
+            </div>
+
+            <div id="heightError" class="error"></div>        </div>
+    </div>    <script>
+        // Configuration Management - Industry Standard Approach
+        const CONFIG = {
+            // API URL configuration based on environment
+            API_BASE_URL: (() => {
+                // Check if we're in development (localhost) or production
+                const hostname = window.location.hostname;
+                const isLocalhost = hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '';
+                
+                if (isLocalhost) {
+                    // Development environment
+                    return 'http://localhost:5000';
+                } else {
+                    // Production environment - Update this URL when deploying
+                    // Replace with your actual production domain
+                    return 'https://your-production-domain.onrender.com';
+                }
+            })(),
+            
+            // Request Configuration
+            REQUEST_TIMEOUT: 10000, // 10 seconds
+            MAX_RETRIES: 3,
+            RETRY_DELAY: 1000, // 1 second
+            
+            // UI Configuration
+            ERROR_AUTO_HIDE_DELAY: 5000, // 5 seconds
+            HEALTH_CHECK_INTERVAL: 30000, // 30 seconds
+            
+            // Feature Flags
+            FEATURES: {
+                REAL_TIME_CONVERSION: true,
+                AUTO_HEALTH_CHECK: true,
+                OFFLINE_MODE: false
+            }
+        };
+
+        // Get API base URL from configuration
+        const API_BASE_URL = CONFIG.API_BASE_URL;
+
+        // API Service Class - Professional approach
+        class APIService {
+            constructor(baseURL) {
+                this.baseURL = baseURL;
+                this.isOnline = false;
+            }            async makeRequest(endpoint, options = {}) {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), CONFIG.REQUEST_TIMEOUT);
+
+                try {
+                    const response = await fetch(`${this.baseURL}${endpoint}`, {
+                        ...options,
+                        signal: controller.signal,
+                        headers: {
+                            'Content-Type': 'application/json',
+                            ...options.headers
+                        }
+                    });
+
+                    clearTimeout(timeoutId);
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                    }
+
+                    return await response.json();
+                } catch (error) {
+                    clearTimeout(timeoutId);
+                    throw error;
+                }
+            }
+
+            async checkHealth() {
+                try {
+                    await this.makeRequest('/api/health');
+                    this.isOnline = true;
+                    return true;
+                } catch (error) {
+                    this.isOnline = false;
+                    return false;
+                }
+            }
+
+            async calculateBMI(data) {
+                return await this.makeRequest('/api/calculate', {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                });
+            }
+
+            async convertHeight(data) {
+                return await this.makeRequest('/api/convert-height', {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                });
+            }
+        }        // Initialize API service
+        const apiService = new APIService(API_BASE_URL);
+
+        // UI Controller Class
+        class UIController {
+            constructor() {
+                this.statusIndicator = document.querySelector('.status-indicator');
+                this.statusText = document.querySelector('.status-text');
+                this.initializeEventListeners();
+                this.checkServerStatus();
+            }
+
+            initializeEventListeners() {
+                // BMI Form
+                document.getElementById('bmiForm').addEventListener('submit', (e) => this.handleBMISubmit(e));
+                
+                // Height Form
+                document.getElementById('heightForm').addEventListener('submit', (e) => this.handleHeightSubmit(e));
+                
+                // Real-time height conversion
+                document.getElementById('feet').addEventListener('input', () => this.updateHeightConversion());
+                document.getElementById('inches').addEventListener('input', () => this.updateHeightConversion());
+            }
+
+            async checkServerStatus() {
+                this.updateStatus('loading', 'Checking server status...');
+                
+                const isOnline = await apiService.checkHealth();
+                
+                if (isOnline) {
+                    this.updateStatus('online', 'Server connected');
+                } else {
+                    this.updateStatus('offline', 'Server unavailable');
+                }
+            }
+
+            updateStatus(status, message) {
+                this.statusIndicator.className = `status-indicator ${status}`;
+                this.statusText.textContent = message;
+            }
+
+            showError(elementId, message) {
+                const errorDiv = document.getElementById(elementId);
+                errorDiv.textContent = message;
+                errorDiv.classList.add('show');
+                  // Auto-hide error after configured delay
+                setTimeout(() => {
+                    errorDiv.classList.remove('show');
+                }, CONFIG.ERROR_AUTO_HIDE_DELAY);
+            }
+
+            hideError(elementId) {
+                document.getElementById(elementId).classList.remove('show');
+            }
+
+            showResult(resultId, data) {
+                const resultDiv = document.getElementById(resultId);
+                
+                if (resultId === 'result') {
+                    document.getElementById('bmiValue').textContent = data.bmi;
+                    document.getElementById('category').textContent = data.category;
+                    document.getElementById('healthTip').textContent = data.health_tip;
+                } else if (resultId === 'heightResult') {
+                    document.getElementById('convertedHeight').textContent = data;
+                }
+                
+                resultDiv.classList.add('show');
+            }
+
+            async handleBMISubmit(e) {
+                e.preventDefault();
+                
+                if (!apiService.isOnline) {
+                    this.showError('error', 'Server is currently unavailable. Please try again later.');
+                    return;
+                }
+
+                const weight = parseFloat(document.getElementById('weight').value);
+                const height = parseFloat(document.getElementById('height').value);
+                const age = parseInt(document.getElementById('age').value);
+                
+                // Hide previous results
+                document.getElementById('result').classList.remove('show');
+                this.hideError('error');
+                
+                try {
+                    const data = await apiService.calculateBMI({ weight, height, age });
+                    this.showResult('result', data);
+                } catch (error) {
+                    let errorMessage = 'Failed to calculate BMI. ';
+                    
+                    if (error.name === 'AbortError') {
+                        errorMessage += 'Request timed out.';
+                    } else if (error.message.includes('HTTP')) {
+                        errorMessage += 'Server error occurred.';
+                    } else {
+                        errorMessage += 'Please check your internet connection.';
+                    }
+                    
+                    this.showError('error', errorMessage);
+                    this.updateStatus('offline', 'Connection lost');
+                }
+            }
+
+            async handleHeightSubmit(e) {
+                e.preventDefault();
+                this.updateHeightConversion();
+            }
+
+            updateHeightConversion() {
+                const feet = parseFloat(document.getElementById('feet').value) || 0;
+                const inches = parseFloat(document.getElementById('inches').value) || 0;
+                
+                document.getElementById('heightResult').classList.remove('show');
+                this.hideError('heightError');
+                
+                // Validate inputs
+                if (feet < 0 || feet > 10) {
+                    this.showError('heightError', 'Feet must be between 0 and 10');
+                    return;
+                }
+                
+                if (inches < 0 || inches >= 12) {
+                    this.showError('heightError', 'Inches must be between 0 and 11.9');
+                    return;
+                }
+                
+                if (feet === 0 && inches === 0) {
+                    return; // Don't show error for empty inputs
+                }
+                
+                // Convert to centimeters
+                const totalCm = (feet * 30.48) + (inches * 2.54);
+                
+                // Display result
+                this.showResult('heightResult', totalCm.toFixed(1));
+                
+                // Auto-fill the BMI calculator height field
+                document.getElementById('height').value = totalCm.toFixed(1);
+            }
+        }
+
+        // Initialize application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            new UIController();
+            
+            // Periodic health check every 30 seconds
+            setInterval(() => {
+                if (document.visibilityState === 'visible') {
+                    apiService.checkHealth().then(isOnline => {
+                        const ui = new UIController();
+                        if (isOnline) {
+                            ui.updateStatus('online', 'Server connected');
+                        } else {
+                            ui.updateStatus('offline', 'Server unavailable');
+                        }
+                    });
+                }
+            }, CONFIG.HEALTH_CHECK_INTERVAL);        });
+    </script>
+</body>
+</html>
